@@ -40,3 +40,81 @@ void DestroyMemPool(MemPool* pool) {
         free(pool);
     }
 }
+
+StringListEntry* AllocNode(MemPool* pool, ListEntry heads[]) {
+    StringListEntry* node = NULL;
+
+    // сначала берем из списка свободных
+    if (pool->freeList.next != &pool->freeList) {
+        node = (StringListEntry*)((char*)pool->freeList.next - offsetof(StringListEntry, poolEntry));
+        RemoveEntry(&node->poolEntry);
+        // возвращаем узел обратно в список всех узлов
+        InsertTailList(&pool->allList, &node->poolEntry);
+        return node;
+    }
+
+    // если свободных нет, проверяем границу
+    if (pool->boundary + pool->elem_size > pool->capacity) {
+        size_t new_capacity = pool->capacity * 2;
+        void* old_base = pool->base;
+        size_t old_size = pool->capacity;
+
+        void* new_base = realloc(pool->base, new_capacity);
+        if (!new_base) return NULL;
+
+        ptrdiff_t delta = (char*)new_base - (char*)old_base;
+        pool->base = new_base;
+        pool->capacity = new_capacity;
+
+        if (delta != 0) {
+            // обновляем головы списков
+            for (int i = 0; i < 6; i++) {
+                FixPointer((void**)&heads[i].prev, old_base, old_size, delta);
+                FixPointer((void**)&heads[i].next, old_base, old_size, delta);
+            }
+            FixPointer((void**)&pool->freeList.prev, old_base, old_size, delta);
+            FixPointer((void**)&pool->freeList.next, old_base, old_size, delta);
+            FixPointer((void**)&pool->allList.prev, old_base, old_size, delta);
+            FixPointer((void**)&pool->allList.next, old_base, old_size, delta);
+
+            // обходим занятые узлы
+            ListEntry* curr = pool->allList.next;
+            while (curr != &pool->allList) {
+                StringListEntry* n = (StringListEntry*)((char*)curr - offsetof(StringListEntry, poolEntry));
+
+                FixPointer((void**)&n->initOrderEntry.prev, old_base, old_size, delta);
+                FixPointer((void**)&n->initOrderEntry.next, old_base, old_size, delta);
+                FixPointer((void**)&n->reverseOrderEntry.prev, old_base, old_size, delta);
+                FixPointer((void**)&n->reverseOrderEntry.next, old_base, old_size, delta);
+                FixPointer((void**)&n->sortByLen.prev, old_base, old_size, delta);
+                FixPointer((void**)&n->sortByLen.next, old_base, old_size, delta);
+                FixPointer((void**)&n->reverseSortByLen.prev, old_base, old_size, delta);
+                FixPointer((void**)&n->reverseSortByLen.next, old_base, old_size, delta);
+                FixPointer((void**)&n->quickSort.prev, old_base, old_size, delta);
+                FixPointer((void**)&n->quickSort.next, old_base, old_size, delta);
+                FixPointer((void**)&n->reverseQuickSort.prev, old_base, old_size, delta);
+                FixPointer((void**)&n->reverseQuickSort.next, old_base, old_size, delta);
+                FixPointer((void**)&n->poolEntry.prev, old_base, old_size, delta);
+                FixPointer((void**)&n->poolEntry.next, old_base, old_size, delta);
+
+                // переходим по уже обновленному указателю
+                curr = n->poolEntry.next;
+            }
+
+            // обходим свободные узлы чтобы обновить их ссылки
+            curr = pool->freeList.next;
+            while (curr != &pool->freeList) {
+                StringListEntry* n = (StringListEntry*)((char*)curr - offsetof(StringListEntry, poolEntry));
+                FixPointer((void**)&n->poolEntry.prev, old_base, old_size, delta);
+                FixPointer((void**)&n->poolEntry.next, old_base, old_size, delta);
+                curr = n->poolEntry.next;
+            }
+        }
+    }
+
+    node = (StringListEntry*)((char*)pool->base + pool->boundary);
+    pool->boundary += pool->elem_size;
+
+    InsertTailList(&pool->allList, &node->poolEntry);
+    return node;
+}

@@ -30,4 +30,15 @@ typedef struct _MemPool {
     ListEntry allList;
 } MemPool;
 
+MemPool* CreateMemPool(size_t elem_size, size_t initial_count);
+void DestroyMemPool(MemPool* pool);
+StringListEntry* AllocNode(MemPool* pool, ListEntry heads[]);
+void FreeNode(MemPool* pool, StringListEntry* node);
+
+StringListEntry* CreateAndInitNewStringListEntry(MemPool* pool, char* str, ListEntry heads[]);
+void FreeStringListEntry(MemPool* pool, StringListEntry* entry);
+void AddStringToAllLists(StringListEntry* entry, ListEntry heads[]);
+void RemoveStringFromAllLists(StringListEntry* entry);
+void GenerateRandomStringList(MemPool* pool, ListEntry heads[], unsigned int size);
+
 #endif  // STRING_LIST_H

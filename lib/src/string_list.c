@@ -124,3 +124,27 @@ void FreeNode(MemPool* pool, StringListEntry* node) {
     RemoveEntry(&node->poolEntry);
     InsertHead(&pool->freeList, &node->poolEntry);
 }
+
+StringListEntry* CreateAndInitNewStringListEntry(MemPool* pool, char* str, ListEntry heads[]) {
+    StringListEntry* entry = AllocNode(pool, heads);
+    if (!entry) return NULL;
+
+    size_t len = strlen(str) + 1;
+    entry->value = (char*)malloc(len);
+    if (!entry->value) {
+        FreeNode(pool, entry);
+        return NULL;
+    }
+    strcpy(entry->value, str);
+    return entry;
+}
+
+void FreeStringListEntry(MemPool* pool, StringListEntry* entry) {
+    if (entry) {
+        if (entry->value) {
+            free(entry->value);
+            entry->value = NULL;
+        }
+        FreeNode(pool, entry);
+    }
+}

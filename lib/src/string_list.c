@@ -118,3 +118,9 @@ StringListEntry* AllocNode(MemPool* pool, ListEntry heads[]) {
     InsertTailList(&pool->allList, &node->poolEntry);
     return node;
 }
+
+void FreeNode(MemPool* pool, StringListEntry* node) {
+    if (!node) return;
+    RemoveEntry(&node->poolEntry);
+    InsertHead(&pool->freeList, &node->poolEntry);
+}

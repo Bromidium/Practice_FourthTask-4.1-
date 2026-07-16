@@ -59,3 +59,69 @@ void SortStringListBubble(ListEntry* head, size_t offset) {
         }
     }
 }
+
+static void QuickSortImpl(ListEntry* head, size_t offset) {
+    if (head->next == head || head->next->next == head) return;
+
+    ListEntry* pivot_node = head->next;
+    RemoveEntry(pivot_node);
+
+    StringListEntry* pivot_data = (StringListEntry*)((char*)pivot_node - offset);
+
+    ListEntry less_head, ge_head;
+    InitList(&less_head);
+    InitList(&ge_head);
+
+    while (head->next != head) {
+        ListEntry* curr = head->next;
+        RemoveEntry(curr);
+
+        StringListEntry* curr_data = (StringListEntry*)((char*)curr - offset);
+
+        if (strcmp(curr_data->value, pivot_data->value) < 0) {
+            curr->prev = less_head.prev;
+            curr->next = &less_head;
+            less_head.prev->next = curr;
+            less_head.prev = curr;
+        }
+        else {
+            curr->prev = ge_head.prev;
+            curr->next = &ge_head;
+            ge_head.prev->next = curr;
+            ge_head.prev = curr;
+        }
+    }
+
+    QuickSortImpl(&less_head, offset);
+    QuickSortImpl(&ge_head, offset);
+
+    if (less_head.next != &less_head) {
+        head->next = less_head.next;
+        less_head.next->prev = head;
+        head->prev = less_head.prev;
+        less_head.prev->next = head;
+    }
+    else {
+        head->next = pivot_node;
+        pivot_node->prev = head;
+    }
+
+    ListEntry* tail_of_less = (less_head.next != &less_head) ? less_head.prev : head;
+    tail_of_less->next = pivot_node;
+    pivot_node->prev = tail_of_less;
+
+    if (ge_head.next != &ge_head) {
+        pivot_node->next = ge_head.next;
+        ge_head.next->prev = pivot_node;
+        head->prev = ge_head.prev;
+        ge_head.prev->next = head;
+    }
+    else {
+        pivot_node->next = head;
+        head->prev = pivot_node;
+    }
+}
+
+void SortStringListQuick(ListEntry* head, size_t offset) {
+    QuickSortImpl(head, offset);
+}

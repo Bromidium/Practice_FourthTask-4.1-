@@ -148,3 +148,42 @@ void FreeStringListEntry(MemPool* pool, StringListEntry* entry) {
         FreeNode(pool, entry);
     }
 }
+
+void AddStringToAllLists(StringListEntry* entry, ListEntry heads[]) {
+    ListEntry* entries[] = {
+        &entry->initOrderEntry, &entry->reverseOrderEntry, &entry->sortByLen,
+        &entry->reverseSortByLen, &entry->quickSort, &entry->reverseQuickSort
+    };
+    for (int i = 0; i < 6; i++) {
+        InsertTailList(&heads[i], entries[i]);
+    }
+}
+
+void RemoveStringFromAllLists(StringListEntry* entry) {
+    ListEntry* entries[] = {
+        &entry->initOrderEntry, &entry->reverseOrderEntry, &entry->sortByLen,
+        &entry->reverseSortByLen, &entry->quickSort, &entry->reverseQuickSort
+    };
+    for (int i = 0; i < 6; i++) {
+        RemoveEntry(entries[i]);
+    }
+}
+
+void GenerateRandomStringList(MemPool* pool, ListEntry heads[], unsigned int size) {
+    for (unsigned int i = 0; i < size; i++) {
+        int len = rand() % 15 + 3;
+        char* str = (char*)malloc(len + 1);
+        if (!str) continue;
+
+        for (int j = 0; j < len; j++) {
+            str[j] = 'a' + rand() % 26;
+        }
+        str[len] = '\0';
+
+        StringListEntry* node = CreateAndInitNewStringListEntry(pool, str, heads);
+        if (node) {
+            AddStringToAllLists(node, heads);
+        }
+        free(str);
+    }
+}

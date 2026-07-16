@@ -125,3 +125,20 @@ static void QuickSortImpl(ListEntry* head, size_t offset) {
 void SortStringListQuick(ListEntry* head, size_t offset) {
     QuickSortImpl(head, offset);
 }
+
+void SyncOrder(ListEntry* src_head, size_t src_offset,
+    ListEntry* dst_head, size_t dst_offset) {
+    // очищаем dst список
+    while (dst_head->next != dst_head) {
+        RemoveEntry(dst_head->next);
+    }
+
+    // проходим по src и добавляем в dst в том же порядке
+    ListEntry* curr = src_head->next;
+    while (curr != src_head) {
+        StringListEntry* node = (StringListEntry*)((char*)curr - src_offset);
+        ListEntry* dst_entry = (ListEntry*)((char*)node + dst_offset);
+        InsertTailList(dst_head, dst_entry);
+        curr = curr->next;
+    }
+}

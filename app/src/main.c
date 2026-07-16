@@ -126,6 +126,18 @@ int main() {
         current_size = CountList(&heads[0]);
     }
 
+    // финальная очистка памяти
+    ListEntry* curr = heads[0].next;
+    while (curr != &heads[0]) {
+        StringListEntry* node = (StringListEntry*)((char*)curr - offsetof(StringListEntry, initOrderEntry));
+        curr = curr->next;
+        RemoveStringFromAllLists(node);
+        FreeStringListEntry(pool, node);
+    }
+
+    DestroyMemPool(pool);
+    printf("test completed successfully\n");
+
     printf("pool created successfully\n");
     printf("initial capacity: 50 elements\n");
 

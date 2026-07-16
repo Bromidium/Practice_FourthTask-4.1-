@@ -76,6 +76,56 @@ int main() {
 
     FreeNode(pool, test_node2);
 
+    int current_size = 100;
+
+    for (int iter = 0; iter < 3; iter++) {
+        printf("iteration %d, adding %d elements\n", iter, current_size);
+
+        GenerateRandomStringList(pool, heads, current_size);
+        printf("total elements: %d\n", CountList(&heads[0]));
+
+        printf("\nfirst 5 elements (original order):\n");
+        PrintList(&heads[0], offsetof(StringListEntry, initOrderEntry), 5);
+
+        SortStringListBubble(&heads[2], offsetof(StringListEntry, sortByLen));
+        SyncOrder(&heads[2], offsetof(StringListEntry, sortByLen),
+            &heads[3], offsetof(StringListEntry, reverseSortByLen));
+        ReverseList(&heads[3], offsetof(StringListEntry, reverseSortByLen));
+
+        SortStringListQuick(&heads[4], offsetof(StringListEntry, quickSort));
+        SyncOrder(&heads[4], offsetof(StringListEntry, quickSort),
+            &heads[5], offsetof(StringListEntry, reverseQuickSort));
+        ReverseList(&heads[5], offsetof(StringListEntry, reverseQuickSort));
+
+        ReverseList(&heads[1], offsetof(StringListEntry, reverseOrderEntry));
+
+        printf("\nfirst 5 elements (sorted by length):\n");
+        PrintList(&heads[2], offsetof(StringListEntry, sortByLen), 5);
+
+        printf("\nfirst 5 elements (reverse sorted by length):\n");
+        PrintList(&heads[3], offsetof(StringListEntry, reverseSortByLen), 5);
+
+        printf("\nfirst 5 elements (sorted lexicographically):\n");
+        PrintList(&heads[4], offsetof(StringListEntry, quickSort), 5);
+
+        int to_remove = current_size / 2;
+        ListEntry* curr = heads[0].next;
+        for (int i = 0; i < to_remove && curr != &heads[0]; i++) {
+            StringListEntry* node = (StringListEntry*)((char*)curr - offsetof(StringListEntry, initOrderEntry));
+            curr = curr->next;
+            RemoveStringFromAllLists(node);
+            FreeStringListEntry(pool, node);
+        }
+
+        printf("\nremoved half, remaining: %d\n", CountList(&heads[0]));
+
+        int new_add = CountList(&heads[0]) * 3;
+        GenerateRandomStringList(pool, heads, new_add);
+        printf("added new elements, total: %d\n\n", CountList(&heads[0]));
+
+        current_size = CountList(&heads[0]);
+    }
+
     printf("pool created successfully\n");
     printf("initial capacity: 50 elements\n");
 

@@ -1,2 +1,5 @@
-# Создаем тест, привязываем к цели test_app, линкуем my_library
-register_all_tests_in_dir("${CMAKE_CURRENT_SOURCE_DIR}" test_app app_lib)
+# Интеграционный тест (один файл)
+add_executable(test_app_integration test_app.c)
+target_link_libraries(test_app_integration app_lib unity)
+target_include_directories(test_app_integration PRIVATE ${CMAKE_SOURCE_DIR}/lib/include)
+add_test(NAME test_app_integration COMMAND test_app_integration)

@@ -1,0 +1,38 @@
+# служебные папки visual studio
+.vs/
+
+# папки сборки cmake
+build/
+out/
+cmake-build-*/
+
+# временные файлы visual studio
+*.user
+*.suo
+*.ncb
+*.sdf
+*.opensdf
+*.cachefile
+CMakeSettings.json
+
+# скомпилированные файлы
+*.exe
+*.dll
+*.lib
+*.obj
+*.o
+*.pdb
+*.ilk
+
+# файлы cmake
+CMakeCache.txt
+CMakeFiles/
+Makefile
+*.cmake
+!CMakeLists.txt
+
+# прочее
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
